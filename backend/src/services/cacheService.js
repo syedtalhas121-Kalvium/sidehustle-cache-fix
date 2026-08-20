@@ -1,6 +1,6 @@
 const DEFAULT_TTL_MS = Number(process.env.CACHE_TTL_MS) || 30_000;
 
-function createCacheService({ ttlMs = DEFAULT_TTL_MS, now = () => Date.now() } = {}) {
+function createCacheService({ ttlMs = DEFAULT_TTL_MS, cleanupIntervalMs = ttlMs, now = () => Date.now() } = {}) {
   const entries = new Map();
 
   const removeExpired = () => {
@@ -11,6 +11,9 @@ function createCacheService({ ttlMs = DEFAULT_TTL_MS, now = () => Date.now() } =
       }
     }
   };
+
+  const cleanupTimer = setInterval(removeExpired, cleanupIntervalMs);
+  cleanupTimer.unref?.();
 
   return {
     keys: {
@@ -39,6 +42,11 @@ function createCacheService({ ttlMs = DEFAULT_TTL_MS, now = () => Date.now() } =
     },
 
     clear() {
+      entries.clear();
+    },
+
+    destroy() {
+      clearInterval(cleanupTimer);
       entries.clear();
     },
 

@@ -25,7 +25,7 @@ The implementation now keeps caching concerns in a dedicated service, uses names
 
 `backend/src/services/cacheService.js` owns cache storage and exposes a small API: `get`, `set`, `delete`, `clear`, and `size`. Keys are namespaced as `tasks:list` and `task:<id>`, preventing accidental collisions and making invalidation explicit.
 
-Each entry receives an expiration timestamp. The default TTL is 30 seconds and can be changed with `CACHE_TTL_MS`. Expired entries are removed on access, and `size()` performs a cleanup pass so expired entries do not remain counted in memory. `null` and `undefined` values are never stored.
+Each entry receives an expiration timestamp. The default TTL is 30 seconds and can be changed with `CACHE_TTL_MS`. Expired entries are removed on access and by a lightweight unreferenced cleanup timer, while `size()` performs a cleanup pass so expired entries do not remain counted in memory. The service exposes `destroy()` so graceful shutdown releases its timer and entries. `null` and `undefined` values are never stored.
 
 ### Correct read flow
 
