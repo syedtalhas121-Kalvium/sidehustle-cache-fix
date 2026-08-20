@@ -155,13 +155,15 @@ function createApp({ prisma = new PrismaClient(), cache = createCacheService() }
 
 if (require.main === module) {
   const prisma = new PrismaClient();
-  const app = createApp({ prisma });
+  const cache = createCacheService();
+  const app = createApp({ prisma, cache });
   const server = app.listen(DEFAULT_PORT, () => {
     console.log(`Server running on http://localhost:${DEFAULT_PORT}`);
   });
 
   const shutdown = async () => {
     server.close(async () => {
+      cache.destroy?.();
       await prisma.$disconnect();
       process.exit(0);
     });
